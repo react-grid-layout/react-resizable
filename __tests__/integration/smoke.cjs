@@ -74,4 +74,54 @@ assert.ok(
   'css/styles.css is present',
 );
 
+// 7. Strict TypeScript consumer check against built declarations.
+const cp = require('node:child_process');
+const os = require('node:os');
+const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'react-resizable-types-'));
+try {
+  const entry = path.join(pkgRoot, 'build', 'index').replace(/\\/g, '/');
+  fs.writeFileSync(path.join(tmpDir, 'consumer.tsx'), `
+import * as React from 'react';
+import {Resizable, ResizableBox} from '${entry}';
+
+const ok1 = <Resizable width={100} height={100}><div /></Resizable>;
+const ok2 = <ResizableBox width={100} height={100} />;
+type ReqChildren = React.ComponentProps<typeof Resizable>['children'];
+const checkReq: ReqChildren = <div />;
+
+// @ts-expect-error excess prop must be rejected
+const bad1 = <Resizable width={1} height={1} bogus="x"><div /></Resizable>;
+// @ts-expect-error missing children must be rejected
+const bad2 = <Resizable width={1} height={1} />;
+// @ts-expect-error text children must be rejected
+const bad3 = <Resizable width={1} height={1}>{'text'}</Resizable>;
+// @ts-expect-error React.ComponentProps<typeof Resizable> requires children
+const bad4: ReqChildren = undefined;
+
+void [ok1, ok2, checkReq, bad1, bad2, bad3, bad4];
+`);
+  fs.writeFileSync(path.join(tmpDir, 'tsconfig.json'), JSON.stringify({
+    compilerOptions: {
+      target: 'ES2020',
+      module: 'ESNext',
+      moduleResolution: 'node',
+      jsx: 'react',
+      strict: true,
+      noEmit: true,
+      skipLibCheck: true,
+      typeRoots: [path.join(pkgRoot, 'node_modules', '@types')],
+      paths: {
+        react: [path.join(pkgRoot, 'node_modules', '@types', 'react')],
+        'react-draggable': [path.join(pkgRoot, 'node_modules', 'react-draggable')],
+      },
+    },
+    files: ['consumer.tsx'],
+  }));
+  const tscBin = path.join(pkgRoot, 'node_modules', '.bin', 'tsc');
+  const res = cp.spawnSync(tscBin, ['-p', path.join(tmpDir, 'tsconfig.json')], {encoding: 'utf8'});
+  assert.equal(res.status, 0, `strict consumer typecheck failed:\n${res.stdout}\n${res.stderr}`);
+} finally {
+  fs.rmSync(tmpDir, {recursive: true, force: true});
+}
+
 console.log('smoke-test: OK');

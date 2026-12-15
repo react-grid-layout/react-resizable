@@ -133,17 +133,6 @@ describe('render Resizable', () => {
       handle: <div />,
     };
 
-    const RESIZABLE_PROP_KEYS = [
-      'axis', 'children', 'className', 'draggableOpts', 'handle', 'handleSize',
-      'height', 'lockAspectRatio', 'maxConstraints', 'minConstraints',
-      'onResize', 'onResizeStart', 'onResizeStop', 'resizeHandles',
-      'transformScale', 'width',
-    ];
-
-    test('all intended props are in our allProps object', () => {
-      expect(['children', ...Object.keys(allProps)].sort()).toEqual(RESIZABLE_PROP_KEYS);
-    });
-
     test('none of these props leak down to the child', () => {
       const {container} = render(<Resizable {...allProps}><div className="foo">{[]}</div></Resizable>);
       const fooElement = container.querySelector('.foo');

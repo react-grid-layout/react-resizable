@@ -5,7 +5,7 @@ import type {ResizeHandleAxis, DefaultProps, Props, DragCallbackData, ResizeCall
 type HandlerName = 'onResize' | 'onResizeStart' | 'onResizeStop';
 type CoreHandler = (e: React.SyntheticEvent, data: DragCallbackData) => void;
 
-export default class Resizable<P extends Omit<Props, 'children'> & {children?: any} = Props, S = {}> extends React.Component<P, S> {
+export class ResizableBase<P extends Omit<Props, 'children'> & {children?: any}, S = {}> extends React.Component<P, S> {
   static defaultProps: DefaultProps = {
     axis: 'both',
     handleSize: [20, 20],
@@ -26,6 +26,7 @@ export default class Resizable<P extends Omit<Props, 'children'> & {children?: a
   resetData() { this.lastHandleRect = this.slack = this.lastSize = null; }
   protected _curWidth(): number { return this.props.width; }
   protected _curHeight(): number { return this.props.height; }
+  protected _onAbortedStop(): void { this.resetData(); }
 
   protected _emitResize(handlerName: HandlerName, e: React.SyntheticEvent, data: ResizeCallbackData): void {
     const cb = this.props[handlerName];
@@ -60,7 +61,10 @@ export default class Resizable<P extends Omit<Props, 'children'> & {children?: a
       const propAxis = this.props.axis;
       const canX = (propAxis === 'both' || propAxis === 'x') && axis !== 'n' && axis !== 's';
       const canY = (propAxis === 'both' || propAxis === 'y') && axis !== 'e' && axis !== 'w';
-      if (!canX && !canY) return;
+      if (!canX && !canY) {
+        if (handlerName === 'onResizeStop') this._onAbortedStop();
+        return;
+      }
 
       // Only measure handle rect for north/west handles whose element repositions on resize.
       if (trackRect) {
@@ -131,3 +135,5 @@ export default class Resizable<P extends Omit<Props, 'children'> & {children?: a
     });
   }
 }
+
+export default class Resizable extends ResizableBase<Props, {}> {}

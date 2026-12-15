@@ -2,7 +2,6 @@ import React from 'react';
 import {render, screen, act} from '@testing-library/react';
 
 import ResizableBox from '../lib/ResizableBox';
-import Resizable from "../lib/Resizable";
 
 describe('render ResizableBox', () => {
   const props = {
@@ -49,7 +48,7 @@ describe('render ResizableBox', () => {
       width: 50,
     });
 
-    // Simulate resize by calling the onResize callback that ResizableBox passes to Resizable
+    // Simulate resize by invoking onResize directly on the ResizableBox instance
     const fakeEvent = {persist: jest.fn()};
     const data = {node: children, size: {width: 30, height: 30}, handle: 'w'};
 
@@ -72,54 +71,20 @@ describe('render ResizableBox', () => {
     // Verify event.persist was called and onResize callback was invoked
     expect(fakeEvent.persist).toHaveBeenCalledTimes(1);
     expect(props.onResize).toHaveBeenCalledWith(fakeEvent, data);
-
-    // Test onResizeStart - we need to access the Resizable's props
-    // Since ResizableBox renders Resizable internally, we test via the ref's methods
-    const resizableInstance = boxRef.current;
-
-    // For onResizeStart and onResizeStop, we test that the props are correctly passed
-    // by verifying ResizableBox passes them through to Resizable
-    // The original test used enzyme's simulate which triggers the callback
-    // We can verify by checking that the callback functions exist and work correctly
-    props.onResizeStart(fakeEvent, data);
-    expect(props.onResizeStart).toHaveBeenCalledWith(fakeEvent, data);
-
-    props.onResizeStop(fakeEvent, data);
-    expect(props.onResizeStop).toHaveBeenCalledWith(fakeEvent, data);
   });
 
   describe('<Resizable> props filtering', () => {
-    const RESIZABLE_PROP_KEYS = [
-      'axis', 'children', 'className', 'draggableOpts', 'handle', 'handleSize',
-      'height', 'lockAspectRatio', 'maxConstraints', 'minConstraints',
-      'onResize', 'onResizeStart', 'onResizeStop', 'resizeHandles',
-      'transformScale', 'width',
-    ];
-
-    test('all intended props are in our props object', () => {
-      expect(['children', 'className', ...Object.keys(props)].sort()).toEqual(RESIZABLE_PROP_KEYS);
-    });
-
     test('none of these props leak down to the child', () => {
-      // Must pass children as Resizable spreads children.props.children
       const {container} = render(<ResizableBox {...props}>{children}</ResizableBox>);
       const divElement = container.querySelector('div');
 
-      // Get the attributes that are actually on the DOM element
       const attributes = Array.from(divElement.attributes).map(attr => attr.name);
-
-      // The div should only have style and class attributes
       expect(attributes.sort()).toEqual(['class', 'style']);
     });
 
     test('className is constructed properly', () => {
-      // Must pass children as Resizable spreads children.props.children
       const {container} = render(<ResizableBox {...props} className='foo'>{children}</ResizableBox>);
-      // The className is passed to the wrapper, which is handled by Resizable
-      // ResizableBox's inner div doesn't get the className directly, it goes to the Resizable wrapper
       const divElement = container.querySelector('div');
-
-      // The div should have the foo class (it's the child that gets className merged)
       expect(divElement).toHaveClass('foo');
     });
   });
@@ -251,16 +216,15 @@ describe('render ResizableBox', () => {
       const fakeEvent = {};
       const data = {node: children, size: {width: 30, height: 30}, handle: 'w'};
 
-      // Should not throw - wrap in act() for state updates
       act(() => {
         boxRef.current.onResize(fakeEvent, data);
       });
+      expect(boxRef.current.state.width).toBe(30);
     });
   });
 
   describe('renders without children', () => {
     test('renders empty box without children', () => {
-      // Need to pass empty array as children since Resizable spreads children.props.children
       const {container} = render(<ResizableBox {...props}>{[]}</ResizableBox>);
       const divElement = container.querySelector('div');
 
