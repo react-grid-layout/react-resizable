@@ -76,6 +76,21 @@ function suite(
         expect(box).toHaveStyle({width: '125px', height: '115px'});
       });
 
+      test.each([
+        [150, 80, '150px', '115px'],
+        [100, 150, '125px', '150px'],
+      ] as const)('keeps the resized dimension when props change to %i by %i', (width, height, expectedWidth, expectedHeight) => {
+        const {container, rerender} = render(<ResizableBox width={100} height={80} />);
+        const box = container.firstChild as HTMLElement;
+        act(() => {
+          drag(getHandle(container, 'se'), 25, 35);
+        });
+        expect(box).toHaveStyle({width: '125px', height: '115px'});
+
+        rerender(<ResizableBox width={width} height={height} />);
+        expect(box).toHaveStyle({width: expectedWidth, height: expectedHeight});
+      });
+
       test('W handle shrinks width, leaves height alone', () => {
         const {container} = render(
           <ResizableBox width={200} height={120} resizeHandles={['w']}>
