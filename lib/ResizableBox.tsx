@@ -1,26 +1,8 @@
 import * as React from 'react';
-import PropTypes from 'prop-types';
-
 import Resizable from './Resizable';
-import {resizableProps} from './propTypes';
-import type {Props as ResizableProps, ResizeCallbackData, ResizableBoxState} from './propTypes';
+import type {ResizableBoxProps, ResizeCallbackData, ResizableBoxState} from './propTypes';
 
-// <ResizableBox> does not have defaultProps, so we make all of <Resizable>'s defaults optional here
-// and add an optional `style` property.
-type ResizableBoxProps = Omit<ResizableProps, 'children'> & {
-  style?: React.CSSProperties;
-  children?: React.ReactElement<any>;
-  className?: string | null;
-};
-
-export default class ResizableBox extends React.Component<ResizableBoxProps, ResizableBoxState> {
-
-  // PropTypes are identical to <Resizable>, except that children are not strictly required to be present.
-  static propTypes = {
-    ...resizableProps,
-    children: PropTypes.element,
-  };
-
+export default class ResizableBox extends Resizable<ResizableBoxProps, ResizableBoxState> {
   state: ResizableBoxState = {
     width: this.props.width,
     height: this.props.height,
@@ -28,77 +10,77 @@ export default class ResizableBox extends React.Component<ResizableBoxProps, Res
     propsHeight: this.props.height,
   };
 
-  static getDerivedStateFromProps(
-    props: ResizableBoxProps,
-    state: ResizableBoxState,
-  ): ResizableBoxState | null {
-    // If parent changes height/width, set that in our state.
-    if (state.propsWidth !== props.width || state.propsHeight !== props.height) {
-      return {
-        width: props.width,
-        height: props.height,
-        propsWidth: props.width,
-        propsHeight: props.height,
-      };
+  private _boxRef = React.createRef<HTMLDivElement>();
+  private _resizing = false;
+  private _directWritten = false;
+
+  static getDerivedStateFromProps(props: ResizableBoxProps, state: ResizableBoxState): ResizableBoxState | null {
+    return state.propsWidth !== props.width || state.propsHeight !== props.height
+      ? {width: props.width, height: props.height, propsWidth: props.width, propsHeight: props.height}
+      : null;
+  }
+
+  override componentWillUnmount(): void { super.componentWillUnmount(); this._resizing = this._directWritten = false; }
+
+  componentDidUpdate(_prevProps: ResizableBoxProps, prevState: ResizableBoxState): void {
+    if (!this._directWritten) return;
+    if (prevState.propsWidth !== this.state.propsWidth || prevState.propsHeight !== this.state.propsHeight) {
+      const el = this._boxRef.current;
+      if (el) { el.style.width = `${this.state.width}px`; el.style.height = `${this.state.height}px`; }
+      if (this.lastSize) this.lastSize = {width: this.state.width, height: this.state.height};
+      this._directWritten = false;
     }
-    return null;
+  }
+
+  protected override _curWidth(): number { return this.state.width; }
+  protected override _curHeight(): number { return this.state.height; }
+
+  protected override _emitResize(handlerName: 'onResize' | 'onResizeStart' | 'onResizeStop', e: React.SyntheticEvent, data: ResizeCallbackData): void {
+    if (handlerName === 'onResize') { this.onResize(e, data); return; }
+    if (handlerName === 'onResizeStart') {
+      this._resizing = true;
+    } else {
+      this._resizing = this._directWritten = false;
+      const {width, height} = data.size;
+      if (width !== this.state.width || height !== this.state.height) this.setState({width, height});
+    }
+    super._emitResize(handlerName, e, data);
   }
 
   onResize = (e: React.SyntheticEvent, data: ResizeCallbackData): void => {
     const {size} = data;
+    const el = this._resizing ? this._boxRef.current : null;
+    if (el) {
+      el.style.width = `${size.width}px`;
+      el.style.height = `${size.height}px`;
+      this._directWritten = true;
+      super._emitResize('onResize', e, data);
+      return;
+    }
     if (this.props.onResize) {
-      e.persist?.();
+      (e as any).persist?.();
       this.setState(size, () => this.props.onResize && this.props.onResize(e, data));
     } else {
       this.setState(size);
     }
   };
 
-  render(): React.ReactNode {
-    // Basic wrapper around a Resizable instance.
-    // If you use Resizable directly, you are responsible for updating the child component
-    // with a new width and height.
+  override render(): React.ReactNode {
     const {
-      handle,
-      handleSize,
-      onResize,
-      onResizeStart,
-      onResizeStop,
-      draggableOpts,
-      minConstraints,
-      maxConstraints,
-      lockAspectRatio,
-      axis,
-      width,
-      height,
-      resizeHandles,
-      style,
-      transformScale,
-      ...props
+      handle, handleSize, onResize, onResizeStart, onResizeStop, draggableOpts,
+      minConstraints, maxConstraints, lockAspectRatio, axis, width, height,
+      resizeHandles, style, transformScale, className, children, ...props
     } = this.props;
-
     return (
-      <Resizable
-        axis={axis}
-        draggableOpts={draggableOpts}
-        handle={handle}
-        handleSize={handleSize}
-        height={this.state.height}
-        lockAspectRatio={lockAspectRatio}
-        maxConstraints={maxConstraints}
-        minConstraints={minConstraints}
-        onResizeStart={onResizeStart}
-        onResize={this.onResize}
-        onResizeStop={onResizeStop}
-        resizeHandles={resizeHandles}
-        transformScale={transformScale}
-        width={this.state.width}
+      <div
+        {...(props as React.HTMLAttributes<HTMLDivElement>)}
+        ref={this._boxRef}
+        className={className ? `${className} react-resizable` : 'react-resizable'}
+        style={{...style, width: `${this.state.width}px`, height: `${this.state.height}px`}}
       >
-        <div
-          {...(props as React.HTMLAttributes<HTMLDivElement>)}
-          style={{...style, width: this.state.width + 'px', height: this.state.height + 'px'}}
-        />
-      </Resizable>
+        {children}
+        {this._renderHandles()}
+      </div>
     );
   }
 }

@@ -89,9 +89,15 @@ describe('render ResizableBox', () => {
   });
 
   describe('<Resizable> props filtering', () => {
-    // Ensure everything in propTypes is represented here. Otherwise the next two tests are not valid
+    const RESIZABLE_PROP_KEYS = [
+      'axis', 'children', 'className', 'draggableOpts', 'handle', 'handleSize',
+      'height', 'lockAspectRatio', 'maxConstraints', 'minConstraints',
+      'onResize', 'onResizeStart', 'onResizeStop', 'resizeHandles',
+      'transformScale', 'width',
+    ];
+
     test('all intended props are in our props object', () => {
-      expect(['children', 'className', ...Object.keys(props)].sort()).toEqual(Object.keys(Resizable.propTypes).sort());
+      expect(['children', 'className', ...Object.keys(props)].sort()).toEqual(RESIZABLE_PROP_KEYS);
     });
 
     test('none of these props leak down to the child', () => {

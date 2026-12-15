@@ -42,7 +42,7 @@ assert.deepEqual(
   ['se'],
   'Resizable.defaultProps.resizeHandles === ["se"]',
 );
-assert.ok(lib.Resizable.propTypes, 'Resizable.propTypes is set (runtime validation preserved)');
+assert.equal(pkg.dependencies['prop-types'], undefined, 'prop-types runtime dependency removed');
 
 // 3. Type declarations exist.
 const typesEntry = path.resolve(pkgRoot, pkg.types);
