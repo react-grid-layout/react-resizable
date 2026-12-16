@@ -96,13 +96,13 @@ for (const component of components) {
 }
 
 export const regressions: Scenario[] = [
-  {name: 'known-aspect-max-drift', width: 100, height: 50, lock: true, max: [120, 1000], points: [[50, 0], [100, 0], [100, 60]], knownBug: '5.1: binding max distorts the ratio and subsequent projections drift'},
-  {name: 'known-aspect-max-drift-batched', width: 100, height: 50, lock: true, max: [120, 1000], cadence: 'batched', points: [[50, 0], [100, 0], [100, 60]], knownBug: '5.1: binding max distorts the ratio even when props remain stale'},
+  {name: 'aspect-max-clamp', width: 100, height: 50, lock: true, max: [120, 1000], points: [[50, 0], [100, 0], [100, 60]]},
+  {name: 'aspect-max-clamp-batched', width: 100, height: 50, lock: true, max: [120, 1000], cadence: 'batched', points: [[50, 0], [100, 0], [100, 60]]},
   {name: 'known-lock-axis-x', width: 100, height: 50, lock: true, axis: 'x', points: [[20, 0]], knownBug: '5.2: aspect projection changes height with axis x'},
   {name: 'known-box-missing-width', component: 'ResizableBox', axis: 'y', width: undefined, knownBug: '5.3a: optional width produces NaN in resize callbacks'},
   {name: 'known-lock-zero-height', height: 0, lock: true, min: [0, 0], knownBug: '5.3b: infinite aspect ratio produces NaN sizes'},
   {name: 'known-scale-zero', scale: 0, knownBug: '5.3c: zero transformScale produces nonfinite sizes'},
-  {name: 'known-box-resize-after-stop', component: 'ResizableBox', cadence: 'native-burst', knownBug: '5.4: pending user onResize callbacks commit after onResizeStop'},
+  {name: 'box-resize-after-stop', component: 'ResizableBox', cadence: 'native-burst'},
   {name: 'known-mouseup-delta', points: [[10, 10]], up: [30, 30], knownBug: '5.5: mouseup delta is dropped and stop reports the last move'},
   {name: 'known-draggable-handlers-overwritten', userHandlers: true, knownBug: '5.6: onStart onDrag onStop and nodeRef in draggableOpts are overwritten'},
   {name: 'known-function-without-ref', kind: 'fn-no-ref', knownBug: '5.7: function handle without forwarding the ref throws on mousedown'},
@@ -138,7 +138,7 @@ export const browserScenarios: Scenario[] = [
     .map(s => ({...s, name: `browser-${s.name}`})),
   // Integer CSS sizes allow exact style comparisons across CSSOM implementations.
   {name: 'browser-lock-max-binding', width: 100, height: 50, lock: true,
-    max: [120, 1000], points: [[50, 0]], knownBug: '5.1: independent max clamping distorts the aspect ratio'},
+    max: [120, 1000], points: [[50, 0]]},
   ...[0.5, 2].flatMap(scale => ['se', 'nw'].map(handle => ({name: `browser-scale-${scale}-${handle}`,
     scale, handles: [handle as ResizeHandleAxis], anchor: 'bottomright' as const}))),
 ];

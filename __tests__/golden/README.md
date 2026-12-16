@@ -63,10 +63,8 @@ the marker in the same PR.
 
 | ID | Behavior |
 | --- | --- |
-| 5.1 | Binding max distorts the aspect ratio and subsequent projections drift |
 | 5.2 | Aspect locking changes height with `axis="x"` |
 | 5.3a/b/c | Missing width, zero height with lock, and zero scale produce nonfinite sizes |
-| 5.4 | ResizableBox user `onResize` callbacks can commit after stop |
 | 5.5 | Mouseup's final delta is dropped |
 | 5.6 | Draggable callback options and nodeRef are overwritten |
 | 5.7 | A function handle without its ref throws on mousedown |

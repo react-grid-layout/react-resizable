@@ -133,11 +133,6 @@ describe('render Resizable', () => {
       handle: <div />,
     };
 
-    // Ensure everything in propTypes is represented here. Otherwise the next two tests are not valid
-    test('all intended props are in our allProps object', () => {
-      expect(['children', ...Object.keys(allProps)].sort()).toEqual(Object.keys(Resizable.propTypes).sort());
-    });
-
     test('none of these props leak down to the child', () => {
       const {container} = render(<Resizable {...allProps}><div className="foo">{[]}</div></Resizable>);
       const fooElement = container.querySelector('.foo');
@@ -779,12 +774,13 @@ describe('render Resizable', () => {
       const node = document.createElement('div');
       node.getBoundingClientRect = () => ({ left: 0, top: 0 });
 
-      // Simulate some dragging to set internal state
-      const dragHandler = resizableRef.current.resizeHandler('onResize', 'se');
-      dragHandler(mockEvent, { node, deltaX: 10, deltaY: 10 });
+      // Simulate some dragging on a north/west handle to populate internal state
+      const dragHandler = resizableRef.current.resizeHandler('onResize', 'nw');
+      dragHandler(mockEvent, { node, deltaX: -10, deltaY: -10 });
 
       // Verify internal state exists before unmount
       expect(resizableRef.current.lastHandleRect).not.toBeNull();
+      expect(resizableRef.current.lastSize).not.toBeNull();
 
       // Unmount should reset data
       unmount();
