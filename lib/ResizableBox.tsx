@@ -79,16 +79,21 @@ export default class ResizableBox extends ResizableBase<ResizableBoxProps, Resiz
       minConstraints, maxConstraints, lockAspectRatio, axis, width, height,
       resizeHandles, style, transformScale, className, children, ...props
     } = this.props;
-    return (
-      <div
-        {...(props as React.HTMLAttributes<HTMLDivElement>)}
-        ref={this._boxRef}
-        className={className ? `${className} react-resizable` : 'react-resizable'}
-        style={{...style, width: `${this.state.width}px`, height: `${this.state.height}px`}}
-      >
-        {children}
-        {this._renderHandles()}
-      </div>
+    const kids = Array.isArray(children)
+      ? children
+      : children == null
+        ? []
+        : [children];
+    return React.createElement(
+      'div',
+      {
+        ...(props as React.HTMLAttributes<HTMLDivElement>),
+        ref: this._boxRef,
+        className: className ? `${className} react-resizable` : 'react-resizable',
+        style: {...style, width: `${this.state.width}px`, height: `${this.state.height}px`},
+      },
+      ...kids,
+      ...this._renderHandles()
     );
   }
 }
