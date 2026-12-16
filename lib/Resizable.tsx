@@ -36,8 +36,8 @@ export class ResizableBase<P extends Omit<Props, 'children'> & {children?: any},
   runConstraints(width: number, height: number): [number, number] {
     const {minConstraints: min, maxConstraints: max, lockAspectRatio} = this.props;
     if (!min && !max && !lockAspectRatio) return [width, height];
+    const ratio = this._curWidth() / this._curHeight();
     if (lockAspectRatio) {
-      const ratio = this._curWidth() / this._curHeight();
       height = (width * ratio + height) / (ratio * ratio + 1);
       width = height * ratio;
     }
@@ -45,8 +45,16 @@ export class ResizableBase<P extends Omit<Props, 'children'> & {children?: any},
     const [slackW, slackH] = this.slack || [0, 0];
     width += slackW;
     height += slackH;
-    if (min) { width = Math.max(min[0], width); height = Math.max(min[1], height); }
-    if (max) { width = Math.min(max[0], width); height = Math.min(max[1], height); }
+    // Intersect both axes' bounds along the aspect line so one axis's bound cannot skew the ratio.
+    const minW = min ? Math.max(min[0], min[1] * ratio) : -Infinity;
+    const maxW = max ? Math.min(max[0], max[1] * ratio) : Infinity;
+    if (lockAspectRatio && Number.isFinite(ratio) && ratio > 0 && minW <= maxW) {
+      width = Math.max(minW, Math.min(maxW, width));
+      height = width / ratio;
+    } else {
+      if (min) { width = Math.max(min[0], width); height = Math.max(min[1], height); }
+      if (max) { width = Math.min(max[0], width); height = Math.min(max[1], height); }
+    }
     this.slack = [slackW + (oldW - width), slackH + (oldH - height)];
     return [width, height];
   }
