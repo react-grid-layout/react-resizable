@@ -42,26 +42,24 @@ Run tests matching a pattern:
 npx jest --testNamePattern="snapshot"
 ```
 
-## Architecture
+## Architecture (v5)
 
-This is a React component library providing resizable functionality via two main components:
+Depends only on `react-draggable@^5.0.0` (`prop-types` and `lib/utils.ts` removed in v5).
 
 ### Core Components (`lib/`, TypeScript)
 
-- **Resizable.tsx** - Stateless base component. Wraps a child element with draggable resize handles using `react-draggable`'s `DraggableCore`. Computes size changes from drag deltas, applies constraints, and invokes callbacks. Does not manage state - parent must set `width`/`height` props from callback data.
+- **Resizable.tsx** - Exports `ResizableBase` (shared base class) and `Resizable` (stateless component). Wraps a child element with `<DraggableCore>` resize handles, computes size changes from drag deltas, applies constraints, and invokes callbacks. Parent sets `width`/`height` props from callback data.
 
-- **ResizableBox.tsx** - Stateful wrapper around `<Resizable>`. Manages width/height state internally and renders a `<div>` with those dimensions. Simpler API for common use cases.
+- **ResizableBox.tsx** - Extends `ResizableBase` directly (single Fiber, no wrapper `<Resizable>`). Paints `style.width` and `style.height` directly onto the DOM node during resize and commits React state once on `onResizeStop`.
 
-- **propTypes.ts** - Shared TypeScript types and PropTypes definitions. Exports `resizableProps` object and types like `ResizeHandleAxis`, `ResizeCallbackData`, etc.
-
-- **utils.ts** - Helper `cloneElement()` that merges `style` and `className` when cloning React elements.
+- **propTypes.ts** - TypeScript types and defaults (`ResizeHandleAxis`, `ResizeCallbackData`, `Props`, `ResizableBoxProps`, `resizableDefaultProps`). No runtime `PropTypes`.
 
 ### Key Implementation Details
 
-- Resize handles are rendered as `<DraggableCore>` wrappers around handle elements
+- Resize handles are rendered as `<DraggableCore>` wrappers around handle elements with cached per-axis handlers
 - Handle positions: `'s'`, `'w'`, `'e'`, `'n'`, `'sw'`, `'nw'`, `'se'`, `'ne'`
-- The `runConstraints()` method applies min/max constraints and aspect ratio locking with slack tracking
-- Position tracking via `lastHandleRect` compensates for element repositioning during north/west drags
+- `runConstraints()` applies min/max constraints and aspect-ratio locking (preserving ratio when independent min/max constraints bind one axis)
+- `getBoundingClientRect()` is skipped on `se`, `s`, and `e` handles; `lastHandleRect` compensates for element repositioning only during north/west drags
 - `transformScale` prop adjusts deltas when parent has CSS transform scaling
 - **Delta base is `lastSize`, not `props.width/height`** (see PR #255). Between consecutive `onResize` calls, the parent may not have re-rendered yet, so `this.props.width` is stale. The component accumulates from `lastSize` to avoid drift. Consequence: `dimensionsChanged` must also be compared against the base (`baseWidth`/`baseHeight`), not props, otherwise zero-delta calls fire spurious callbacks.
 
