@@ -14,8 +14,11 @@ export default class ResizableBox extends ResizableBase<ResizableBoxProps, Resiz
   private _activeAxis: ResizeHandleAxis | null = null;
 
   static getDerivedStateFromProps(props: ResizableBoxProps, state: ResizableBoxState): ResizableBoxState | null {
-    return state.propsWidth !== props.width || state.propsHeight !== props.height
-      ? {width: props.width, height: props.height, propsWidth: props.width, propsHeight: props.height}
+    const widthChanged = state.propsWidth !== props.width;
+    const heightChanged = state.propsHeight !== props.height;
+    return widthChanged || heightChanged
+      ? {width: widthChanged ? props.width : state.width, height: heightChanged ? props.height : state.height,
+        propsWidth: props.width, propsHeight: props.height}
       : null;
   }
 
