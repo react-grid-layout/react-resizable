@@ -1,20 +1,38 @@
-# React-Resizable
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/react-grid-layout/react-resizable/master/assets/logo-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/react-grid-layout/react-resizable/master/assets/logo-light.svg" />
+    <img alt="react-resizable" src="https://raw.githubusercontent.com/react-grid-layout/react-resizable/master/assets/logo-light.svg" height="56" />
+  </picture>
+</p>
 
-[![npm version](https://img.shields.io/npm/v/react-resizable.svg)](https://www.npmjs.com/package/react-resizable)
-[![npm downloads](https://img.shields.io/npm/dm/react-resizable.svg)](https://www.npmjs.com/package/react-resizable)
-[![Build Status](https://github.com/react-grid-layout/react-resizable/actions/workflows/test.yml/badge.svg)](https://github.com/react-grid-layout/react-resizable/actions/workflows/test.yml)
+<p align="center">
+  <a href="https://www.npmjs.com/package/react-resizable"><img src="https://img.shields.io/npm/v/react-resizable.svg" alt="npm version" /></a>
+  <a href="https://www.npmjs.com/package/react-resizable"><img src="https://img.shields.io/npm/dm/react-resizable.svg" alt="npm downloads" /></a>
+  <a href="https://github.com/react-grid-layout/react-resizable/actions/workflows/test.yml"><img src="https://github.com/react-grid-layout/react-resizable/actions/workflows/test.yml/badge.svg" alt="Build Status" /></a>
+</p>
 
-[**View the Demo**](https://react-grid-layout.github.io/react-resizable/examples/)
+<p align="center">
+  A simple widget that can be resized via one or more handles. Part of the <a href="https://github.com/react-grid-layout/react-grid-layout">react-grid-layout</a> family, built on <a href="https://github.com/react-grid-layout/react-draggable">react-draggable</a>.
+</p>
 
-A simple widget that can be resized via one or more handles.
+<p align="center">
+  <a href="https://react-grid-layout.github.io/react-resizable/examples/"><strong>Demo</strong></a> ·
+  <a href="CHANGELOG.md"><strong>Changelog</strong></a>
+</p>
+
+<p align="center">
+  <img alt="react-resizable demo" src="https://raw.githubusercontent.com/react-grid-layout/react-resizable/master/assets/demo.gif" width="680" />
+</p>
 
 You can either use the `<Resizable>` element directly, or use the much simpler `<ResizableBox>` element.
 
-See the example and associated code in [ExampleLayout](https://github.com/react-grid-layout/react-resizable/blob/master/examples/ExampleLayout.js) and
+See the example and associated code in [ExampleLayout](https://github.com/react-grid-layout/react-resizable/blob/master/examples/ExampleLayout.tsx) and
 [ResizableBox](https://github.com/react-grid-layout/react-resizable/blob/master/lib/ResizableBox.tsx) for more details.
 
 ## Table of Contents
 
+- [What's new in v5](#whats-new-in-v5)
 - [Installation](#installation)
 - [TypeScript](#typescript)
 - [Compatibility](#compatibility)
@@ -24,6 +42,18 @@ See the example and associated code in [ExampleLayout](https://github.com/react-
 - [Props](#props)
 - [Extracting Styles](#extracting-styles)
 - [Custom Resize Handles](#resize-handle)
+
+## What's new in v5
+
+Version 5 cuts `lib/` by 47% (529 -> 282 lines), drops `prop-types`, eliminates mid-resize React re-renders in `<ResizableBox>`, and skips per-move `getBoundingClientRect()` reflows on `se`/`s`/`e` handles. See [CHANGELOG.md](CHANGELOG.md#500-dec-15-2026) for details.
+
+| Change | What changed |
+| --- | --- |
+| Dropped `prop-types` | `Resizable.propTypes` and `ResizableBox.propTypes` are removed. Bundled TypeScript declarations ship in `build/*.d.ts` (including `ResizableBoxProps`). |
+| Direct-DOM `<ResizableBox>` | `<ResizableBox>` extends `ResizableBase` directly (2 -> 1 Fiber) and paints `style.width`/`style.height` during drag, committing React state once on `onResizeStop` (500 -> 1 commits). Read live dimensions from `onResize(e, data)`. |
+| Zero handle reflows on `se`/`s`/`e` | Skips `getBoundingClientRect()` on `se`, `s`, and `e` drags (502 -> 0 reflows per 500-move drag; 20.5x-34.1x faster on `<ResizableBox>` drags). |
+| Aspect-ratio constraints | `lockAspectRatio` now preserves the ratio when independent `minConstraints`/`maxConstraints` bind one axis. |
+| `react-draggable` v5 | Depends on `react-draggable@^5.0.0`. `<Resizable style={undefined}>` keeps the child's existing `style` prop instead of clearing it. |
 
 ## Installation
 
@@ -72,6 +102,7 @@ import {
   type ResizeHandleAxis,
   type Axis,
   type Props as ResizableProps,
+  type ResizableBoxProps,
 } from 'react-resizable';
 ```
 
@@ -88,11 +119,12 @@ official recommendation is to migrate to TypeScript.
 
 ## Compatibility
 
-| Version | React Version | Types          |
-|---------|---------------|----------------|
+| Version | React Version | Types |
+|---------|---------------|-------|
+| [5.x](https://github.com/react-grid-layout/react-resizable/blob/master/CHANGELOG.md#500-dec-15-2026) | `>= 16.3` | TypeScript (bundled), `react-draggable@^5.0.0` |
 | [4.x](https://github.com/react-grid-layout/react-resizable/blob/master/CHANGELOG.md#400-may-12-2026) | `>= 16.3` | TypeScript (bundled) |
 | [3.x](https://github.com/react-grid-layout/react-resizable/blob/master/CHANGELOG.md#300-may-10-2021) | `>= 16.3` | Flow (`*.js.flow`) |
-| 2.x | Skipped | — |
+| 2.x | Skipped | - |
 | [1.x](https://github.com/react-grid-layout/react-resizable/blob/master/CHANGELOG.md#1111-mar-5-2021) | `14 - 17` | Flow |
 
 ## Usage

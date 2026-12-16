@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 282 72" width="282" height="72" role="img" aria-label="react-resizable">
+  <g transform="translate(4, 4)">
+    <!-- Expanded outer tile -->
+    <rect x="6" y="6" width="52" height="52" rx="4" fill="#F8FAFC" stroke="#0F172A" stroke-width="2.25" />
+    <!-- Original anchored inner bounds -->
+    <path d="M6 10 A4 4 0 0 1 10 6 H32 V30 A2 2 0 0 1 30 32 H6 Z" fill="#94A3B8" fill-opacity="0.12" />
+    <path d="M32 7 V29 A3 3 0 0 1 29 32 H7" fill="none" stroke="#94A3B8" stroke-width="1.75" stroke-dasharray="4 3" />
+    <!-- Diagonal expansion arrow in Swiss vermilion -->
+    <g fill="none" stroke="#E03E2D" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <line x1="35.5" y1="35.5" x2="48.5" y2="48.5" />
+      <polyline points="41.5,48.5 48.5,48.5 48.5,41.5" />
+    </g>
+    <!-- Iconic SE corner resize bracket -->
+    <path d="M58 43 V54 A4 4 0 0 1 54 58 H43" fill="none" stroke="#E03E2D" stroke-width="3.2" stroke-linecap="round" />
+  </g>
+  <text x="80" y="46" font-family="-apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="29" letter-spacing="-0.03em">
+    <tspan fill="#64748B" font-weight="500">react-</tspan><tspan fill="#0F172A" font-weight="700">resizable</tspan>
+  </text>
+</svg>
