@@ -1,5 +1,23 @@
 # Changelog
 
+### 5.0.0 (Dec 15, 2026)
+
+Cuts `lib/` by 47% (529 -> 282 lines), drops `prop-types`, eliminates mid-resize `<ResizableBox>` React re-renders, and skips per-move `getBoundingClientRect()` reflows on `se`/`s`/`e` handles. ([#284](https://github.com/react-grid-layout/react-resizable/pull/284))
+
+**Breaking Changes**
+
+- **Removed `prop-types`**: `Resizable.propTypes` and `ResizableBox.propTypes` are gone. TypeScript declarations ship in `build/*.d.ts` (including exported `ResizableBoxProps`).
+- **`ResizableBox` mid-resize state**: `ResizableBox` paints `style.width` and `style.height` directly during a drag and commits React state once on `onResizeStop` (500 -> 1 commits). Read live dimensions from `onResize(e, data)` (`data.size`), not `ref.state` mid-drag.
+- **`style={undefined}`**: `<Resizable style={undefined}>` keeps the child's existing `style` prop instead of clearing it.
+- **`react-draggable` v5**: Bumps `react-draggable` dependency to `^5.0.0`.
+
+**Performance & Fixes**
+
+- Unified `ResizableBox` onto `ResizableBase` (2 -> 1 Fiber per box) and cached per-axis handle closures.
+- Skipped `getBoundingClientRect()` on `se`, `s`, and `e` handles (502 -> 0 handle reflows per 500-move drag; 20.5x-34.1x faster on `ResizableBox` drags).
+- Preserved `lockAspectRatio` when independent `minConstraints` / `maxConstraints` bind one axis (supersedes [#278](https://github.com/react-grid-layout/react-resizable/pull/278), closes [#277](https://github.com/react-grid-layout/react-resizable/issues/277)).
+- Flattened `ResizableBox` children to preserve child identity across single-element / array child transitions.
+
 ### 4.0.2 (Jun 18, 2026)
 
 - Fix (types): make `<ResizableBox>`'s default-backed props optional in the
