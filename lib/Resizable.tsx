@@ -20,10 +20,19 @@ export class ResizableBase<P extends Omit<Props, 'children'> & {children?: any},
   lastHandleRect: DOMRect | null = null;
   slack: [number, number] | null = null;
   lastSize: {width: number; height: number} | null = null;
+  private _lastAspectRatio = 0;
   private _handlers: Record<string, CoreHandler> = {};
 
+  componentDidUpdate(prevProps: P, _prevState: S): void {
+    // Locking can be toggled off and back on between two pointer moves.
+    if (prevProps.lockAspectRatio && !this.props.lockAspectRatio) this._lastAspectRatio = 0;
+  }
+
   componentWillUnmount() { this.resetData(); }
-  resetData() { this.lastHandleRect = this.slack = this.lastSize = null; }
+  resetData() {
+    this.lastHandleRect = this.slack = this.lastSize = null;
+    this._lastAspectRatio = 0;
+  }
   protected _curWidth(): number { return this.props.width; }
   protected _curHeight(): number { return this.props.height; }
   protected _onAbortedStop(): void { this.resetData(); }
@@ -35,9 +44,16 @@ export class ResizableBase<P extends Omit<Props, 'children'> & {children?: any},
 
   runConstraints(width: number, height: number): [number, number] {
     const {minConstraints: min, maxConstraints: max, lockAspectRatio} = this.props;
-    if (!min && !max && !lockAspectRatio) return [width, height];
-    const ratio = this._curWidth() / this._curHeight();
     if (lockAspectRatio) {
+      // A drag can pass through 0 x 0. Keep its last usable ratio until the gesture ends.
+      const current = this._curWidth() / this._curHeight();
+      if (Number.isFinite(current) && current > 0) this._lastAspectRatio = current;
+    } else {
+      this._lastAspectRatio = 0;
+      if (!min && !max) return [width, height];
+    }
+    const ratio = this._lastAspectRatio;
+    if (ratio > 0) {
       height = (width * ratio + height) / (ratio * ratio + 1);
       width = height * ratio;
     }
@@ -48,7 +64,7 @@ export class ResizableBase<P extends Omit<Props, 'children'> & {children?: any},
     // Intersect both axes' bounds along the aspect line so one axis's bound cannot skew the ratio.
     const minW = min ? Math.max(min[0], min[1] * ratio) : -Infinity;
     const maxW = max ? Math.min(max[0], max[1] * ratio) : Infinity;
-    if (lockAspectRatio && Number.isFinite(ratio) && ratio > 0 && minW <= maxW) {
+    if (ratio > 0 && minW <= maxW) {
       width = Math.max(minW, Math.min(maxW, width));
       height = width / ratio;
     } else {

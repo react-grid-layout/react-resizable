@@ -100,7 +100,7 @@ export const regressions: Scenario[] = [
   {name: 'aspect-max-clamp-batched', width: 100, height: 50, lock: true, max: [120, 1000], cadence: 'batched', points: [[50, 0], [100, 0], [100, 60]]},
   {name: 'known-lock-axis-x', width: 100, height: 50, lock: true, axis: 'x', points: [[20, 0]], knownBug: '5.2: aspect projection changes height with axis x'},
   {name: 'known-box-missing-width', component: 'ResizableBox', axis: 'y', width: undefined, knownBug: '5.3a: optional width produces NaN in resize callbacks'},
-  {name: 'known-lock-zero-height', height: 0, lock: true, min: [0, 0], knownBug: '5.3b: infinite aspect ratio produces NaN sizes'},
+  {name: 'known-lock-zero-height', height: 0, lock: true, min: [0, 0]},
   {name: 'known-scale-zero', scale: 0, knownBug: '5.3c: zero transformScale produces nonfinite sizes'},
   {name: 'box-resize-after-stop', component: 'ResizableBox', cadence: 'native-burst'},
   {name: 'known-mouseup-delta', points: [[10, 10]], up: [30, 30], knownBug: '5.5: mouseup delta is dropped and stop reports the last move'},
