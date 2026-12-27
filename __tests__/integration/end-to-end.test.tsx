@@ -203,6 +203,35 @@ function suite(
     });
 
     describe('lockAspectRatio', () => {
+      test.each([0, 20])('recovers the original ratio after collapsing with %i px overshoot', overshoot => {
+        const onResizeStop = jest.fn();
+        const {container} = render(
+          <ResizableBox width={120} height={60} minConstraints={[0, 0]}
+            lockAspectRatio onResizeStop={onResizeStop} />,
+        );
+        const box = container.firstChild as HTMLElement;
+        fireEvent.mouseDown(getHandle(container, 'se'), {clientX: 120, clientY: 60});
+        fireEvent.mouseMove(document, {clientX: -overshoot, clientY: -overshoot / 2});
+        expect(box).toHaveStyle({width: '0px', height: '0px'});
+
+        // Moving 50px right from the origin projects to (40, 20) on the 2:1 line.
+        fireEvent.mouseMove(document, {clientX: 50, clientY: 0});
+        fireEvent.mouseUp(document, {clientX: 50, clientY: 0});
+        expect(onResizeStop.mock.calls[0][1].size).toEqual({width: 40, height: 20});
+        expect(box).toHaveStyle({width: '40px', height: '20px'});
+      });
+
+      test('a new drag with zero width does not inherit the previous ratio', () => {
+        const box = (width: number) => (
+          <ResizableBox width={width} height={60} minConstraints={[0, 0]} lockAspectRatio />
+        );
+        const {container, rerender} = render(box(120));
+        drag(getHandle(container, 'se'), 20, 10);
+        rerender(box(0));
+        drag(getHandle(container, 'se'), 40, 20);
+        expect(container.firstChild).toHaveStyle({width: '40px', height: '80px'});
+      });
+
       test('preserves aspect ratio when dragging SE', () => {
         const onResize = jest.fn();
         render(
