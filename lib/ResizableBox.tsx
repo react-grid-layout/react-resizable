@@ -24,7 +24,8 @@ export default class ResizableBox extends ResizableBase<ResizableBoxProps, Resiz
   protected override _curWidth(): number { return this._resizing && this.lastSize ? this.lastSize.width : this.state.width; }
   protected override _curHeight(): number { return this._resizing && this.lastSize ? this.lastSize.height : this.state.height; }
 
-  componentDidUpdate(_prevProps: ResizableBoxProps, prevState: ResizableBoxState): void {
+  override componentDidUpdate(prevProps: ResizableBoxProps, prevState: ResizableBoxState): void {
+    super.componentDidUpdate(prevProps, prevState);
     if (this._directWritten && (prevState.propsWidth !== this.state.propsWidth || prevState.propsHeight !== this.state.propsHeight)) {
       const el = this._boxRef.current;
       if (el) { el.style.width = `${this.state.width}px`; el.style.height = `${this.state.height}px`; }

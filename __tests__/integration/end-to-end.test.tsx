@@ -221,6 +221,28 @@ function suite(
         expect(box).toHaveStyle({width: '40px', height: '20px'});
       });
 
+      test.each(['Resizable', 'ResizableBox'])('%s forgets the ratio when unlocked between moves', kind => {
+        const onResize = jest.fn();
+        const initial = {width: 120, height: 60};
+        const view = (lockAspectRatio: boolean) => {
+          const props = {lockAspectRatio, minConstraints: [0, 0] as [number, number], onResize};
+          const size = onResize.mock.lastCall?.[1].size ?? initial;
+          return kind === 'Resizable'
+            ? <Resizable {...props} {...size}><div style={size} /></Resizable>
+            : <ResizableBox {...props} {...initial} />;
+        };
+        const {container, rerender} = render(view(true));
+        fireEvent.mouseDown(getHandle(container, 'se'), {clientX: 120, clientY: 60});
+        fireEvent.mouseMove(document, {clientX: 0, clientY: 0});
+        expect(onResize.mock.lastCall[1].size).toEqual({width: 0, height: 0});
+
+        rerender(view(false));
+        rerender(view(true));
+        fireEvent.mouseMove(document, {clientX: 50, clientY: 0});
+        fireEvent.mouseUp(document, {clientX: 50, clientY: 0});
+        expect(onResize.mock.lastCall[1].size).toEqual({width: 50, height: 0});
+      });
+
       test('a new drag with zero width does not inherit the previous ratio', () => {
         const box = (width: number) => (
           <ResizableBox width={width} height={60} minConstraints={[0, 0]} lockAspectRatio />

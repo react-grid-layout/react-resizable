@@ -23,6 +23,11 @@ export class ResizableBase<P extends Omit<Props, 'children'> & {children?: any},
   private _lastAspectRatio = 0;
   private _handlers: Record<string, CoreHandler> = {};
 
+  componentDidUpdate(prevProps: P, _prevState: S): void {
+    // Locking can be toggled off and back on between two pointer moves.
+    if (prevProps.lockAspectRatio && !this.props.lockAspectRatio) this._lastAspectRatio = 0;
+  }
+
   componentWillUnmount() { this.resetData(); }
   resetData() {
     this.lastHandleRect = this.slack = this.lastSize = null;
